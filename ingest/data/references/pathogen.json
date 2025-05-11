@@ -6,11 +6,11 @@
       "genomeAnnotation": "annotation.gff3"
     },
     "attributes": {
-      "name": "Human Coronavirus HPIV2",
-      "reference name": "Human coronavirus HPIV2, complete genome",
-      "reference accession": "AY391777.1"
+      "name": "Parainfluenza type 2 virus",
+      "reference name": "Parainfluenza type 2 virus NP, P, M, F, HM and L genes for nucleocapsid protein, phospho-protein, matrix protein, fusion protein, hemagglutinin-neuramidase and Large protein respectively",
+      "reference accession": "AY567487.2"
     },
-    "defaultCds": "S",
+    "defaultCds": "NP",
     "qc": {
       "schemaVersion": "1.2.0",
       "missingData": {

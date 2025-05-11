@@ -97,14 +97,13 @@ rule merge_sequence_files:
         cat {input.public} {input.unpublished} > {output.all_sequences}
         """
 
-rule update_metadata: 
-
+rule update_metadata:
     message: 
         """
         Merging metadata from publicly available sequences with metadata from unpublished sequences"
         """
     input: 
-        public = files.metadata
+        public = files.metadata,
         unpublished = files.extended_metadata
     output:
         final_metadata = "results/final_metadata.tsv"
@@ -153,7 +152,7 @@ rule filter:
     params:
         #group_by = "country year month", --group-by {params.group_by} \
         #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
-        min_date = 2000
+        min_date = 2000,
         strain_id_field= "accession",
         min_length = 9400
         
