@@ -24,3 +24,8 @@ scripts/__pycache__/
 scripts/bin
 
 .env
+results/sequence_index.tsv
+results/aa_muts.json
+results/aligned-delim.fasta.log
+/results
+/temp

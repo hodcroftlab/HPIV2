@@ -75,10 +75,7 @@ rule update_strain_names:
 
 
 ##############################
-# AUGUR CURATE AND MERGE
-# Change the format of the dates in the metadata
-# Attention: ```augur curate``` only accepts iso 8 formats; please make sure that you save e.g. Excel files in the correct format
-# Merge with other metadata files you might have
+#Merging public data with internal sample data 
 
 ###############################
 
@@ -94,7 +91,8 @@ rule merge_sequence_files:
         sequences = "results/all_sequences.fasta"
     shell:
         """
-        cat {input.public} {input.unpublished} > {output.all_sequences}
+        cat {input.public} {input.unpublished} > {output.sequences}
+        
         """
 
 rule update_metadata:
@@ -109,8 +107,74 @@ rule update_metadata:
         final_metadata = "results/final_metadata.tsv"
     shell:
         """
-        cat {input.public} {input.unpublished} > {output.all_sequences}
+       python scripts/merge_tsv.py \
+       --inputfile1 {input.public}\
+       --inputfile2 {input.unpublished} \
+       --outputfile {output.final_metadata}
+
         """    
+
+
+###########################
+#Nextclade needs the reference in fasta format, whereas Augur prefers the .gb format
+###########################
+
+rule reference_gb_to_fasta:
+    message:
+        """
+        Converting reference sequence from genbank to fasta format and putting it in the results folders 
+        """
+    input:
+        reference = files.reference
+
+    output:
+        reference = "results/reference_sequence.fasta"
+    run:
+        from Bio import SeqIO 
+        SeqIO.convert(input.reference, "genbank", output.reference, "fasta")
+
+
+
+# rule blast:
+#     input: 
+#         blast_db_file = rules.reference_gb_to_fasta.output.reference,  # Provide a BLAST reference
+#         seqs_to_blast = rules.merge_sequence_files.output.sequences
+#     output:
+#         blast_out = "temp/blast_out.csv"
+#     params:
+#         blast_db = "temp/blast_database"
+#     shell:
+#         """
+#         sed -i 's/-//g' {input.seqs_to_blast}
+#         makeblastdb -in {input.blast_db_file} -out {params.blast_db} -dbtype nucl
+#         blastn -task blastn -query {input.seqs_to_blast} -db {params.blast_db} \
+#             -outfmt '10 qseqid sseqid pident length mismatch gapopen qstart qend sstart \
+#             send evalue bitscore qcovs' \
+#             -out {output.blast_out} -evalue 0.0005
+#         """
+
+
+# rule blast_sort:
+#     input:
+#         blast_result = rules.blast.output.blast_out,  # BLAST output for specific proteins
+#         input_seqs = rules.fetch.output.sequences
+#     output:
+#         sequences = "results/sequences.fasta",
+#         blast_length= "results/blast_length.tsv"
+#     params:
+#         min_length = 10000,  # Min length
+#         max_length = 15646 # Max length added 100 to actual length
+#     shell:
+#         """
+#         python scripts/blast_sort.py --blast {input.blast_result} \
+#             --seqs {input.input_seqs} \
+#             --out_seqs {output.sequences} \
+#             --out_length {output.blast_length} \
+#             --min_length {params.min_length} \
+#             --max_length {params.max_length}
+
+        
+#         """
 
 
 ###########################################################
@@ -142,19 +206,21 @@ rule filter:
           - excluding strains in {input.exclude}
         """
     input:
-        sequences = rules.fetch.output.sequences,
+        sequences = rules.merge_sequence_files.output.sequences,
         sequence_index = rules.index_sequences.output.sequence_index,
         # metadata = rules.curate_meta_dates.output.final_metadata,
-        metadata = files.metadata,
+        metadata = rules.update_metadata.output.final_metadata,
         exclude = files.dropped_strains
     output:
         sequences = "results/filtered.fasta"
     params:
         #group_by = "country year month", --group-by {params.group_by} \
         #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
-        min_date = 2000,
+        min_date = 1940,
         strain_id_field= "accession",
-        min_length = 9400
+        min_length = 10000 #--min-length {params.min_length}
+
+        
         
     #conda: "ingest/workflow/envs/nextstrain.yaml"
     shell:
@@ -169,25 +235,9 @@ rule filter:
             --min-date {params.min_date} \
             --min-length {params.min_length}
             
+            
         """
 
-###########################
-#Nextclade needs the reference in fasta format, whereas Augur prefers the .gb format
-###########################
-
-rule reference_gb_to_fasta:
-    message:
-        """
-        Converting reference sequence from genbank to fasta format and putting it in the reference folders of your proteins
-        """
-    input:
-        reference = files.reference
-
-    output:
-        reference = "results/reference_sequence.fasta"
-    run:
-        from Bio import SeqIO 
-        SeqIO.convert(input.reference, "genbank", output.reference, "fasta")
 
 
 rule align:
@@ -212,6 +262,7 @@ rule align:
         --allowed-mismatches {params.nuc_mismatch_all} \
         --min-length {params.nuc_seed_length} \
         --include-reference false \
+        --retry-reverse-complement true \
         --output-fasta {output.alignment} 
         """
 
@@ -255,8 +306,7 @@ rule refine:
     input:
         tree = rules.tree.output.tree,
         alignment = rules.align.output.alignment,
-        # metadata = rules.curate_meta_dates.output.final_metadata,
-        metadata = files.metadata,
+        metadata = rules.update_metadata.output.final_metadata,
         reference = files.reference
     output:
         tree = "results/tree.nwk",
@@ -334,8 +384,7 @@ rule traits:
     message: "Inferring ancestral traits for {params.traits!s}"
     input:
         tree = rules.refine.output.tree,
-        # metadata =rules.curate_meta_dates.output.final_metadata
-        metadata = files.metadata
+        metadata = rules.update_metadata.output.final_metadata
     output:
         node_data = "results/traits.json"
         
@@ -381,8 +430,7 @@ rule export:
     message: "Creating auspice JSONs"
     input:
         tree = rules.refine.output.tree,
-        # metadata = rules.curate_meta_dates.output.final_metadata,
-        metadata = files.metadata,
+        metadata = rules.update_metadata.output.final_metadata,
         branch_lengths = rules.refine.output.node_data,
         traits = rules.traits.output.node_data,
         nt_muts = rules.ancestral.output.node_data,
@@ -395,7 +443,7 @@ rule export:
         strain_id_field= "accession"
 
     output:
-        auspice_json = "auspice/HPIV2-accession.json"
+        auspice_json = "auspice/HPIV2.json"
         
     shell:
         """

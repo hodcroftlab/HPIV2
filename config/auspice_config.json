@@ -1,9 +1,9 @@
 {
-    "title": "Genomic Epidemiology of Human coronavirus HPIV2 ",
+    "title": "Parainfluenza type 2 virus ",
     "maintainers": [
       {"name": "Nosihle Msomi", "url": "https://www.swisstph.ch/en/staff/profile/people/nosihle-msomi"}
     ],
-    "build_url": "https://github.com/hodcroftlab/Seasonal_Coronaviruses",
+    "build_url": "https://github.com/hodcroftlab/HPIV2",
     "colorings": [
       {
         "key": "gt",
