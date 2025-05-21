@@ -212,7 +212,8 @@ rule filter:
         metadata = rules.update_metadata.output.final_metadata,
         exclude = files.dropped_strains
     output:
-        sequences = "results/filtered.fasta"
+        sequences = "results/filtered.fasta",
+        metadata = "results/filtered_metadata.tsv"
     params:
         #group_by = "country year month", --group-by {params.group_by} \
         #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
@@ -231,7 +232,9 @@ rule filter:
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
             --exclude {input.exclude} \
+            --exclude-ambiguous-dates-by any \
             --output {output.sequences} \
+            --output-metadata {output.metadata} \
             --min-date {params.min_date} \
             --min-length {params.min_length}
             
@@ -316,8 +319,8 @@ rule refine:
         date_inference = "marginal",
         clock_filter_iqd = 3, # set to 6 if you want more control over outliers
         strain_id_field ="accession",
-        clock_rate = 0.004, # remove for estimation by augur; check literature
-        clock_std_dev = 0.0015
+        #clock_rate = 0.004, # remove for estimation by augur; check literature
+        #clock_std_dev = 0.0015
 
     shell:
         """
@@ -331,11 +334,11 @@ rule refine:
             --timetree \
             --coalescent {params.coalescent} \
             --date-confidence \
-            --clock-rate {params.clock_rate}\
-            --clock-std-dev {params.clock_std_dev} \
             --date-inference {params.date_inference} \
             --clock-filter-iqd {params.clock_filter_iqd}
         """
+#--clock-std-dev {params.clock_std_dev} \
+#--clock-rate {params.clock_rate}\
 
 # ##############################
 # # Ancestral sequences and amino acids
