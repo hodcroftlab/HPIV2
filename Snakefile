@@ -310,7 +310,7 @@ rule refine:
         tree = rules.tree.output.tree,
         alignment = rules.align.output.alignment,
         metadata = rules.update_metadata.output.final_metadata,
-        reference = files.reference
+        reference = rules.filter.output.metadata
     output:
         tree = "results/tree.nwk",
         node_data = "results/branch_lengths.json"
