@@ -232,7 +232,7 @@ rule filter:
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
             --exclude {input.exclude} \
-            --exclude-ambiguous-dates-by any \
+            --exclude-ambiguous-dates-by year \
             --output {output.sequences} \
             --output-metadata {output.metadata} \
             --min-date {params.min_date} \
