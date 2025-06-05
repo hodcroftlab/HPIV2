@@ -1,6 +1,17 @@
+# rule all:
+#     input:
+#         augur_jsons = "auspice/HPIV2.json"
+
+wildcard_constraints:
+    seg="fusion|hemagglutinin-neuraminidase|whole_genome"  
+
+# Define segments to analyze
+segments = ["fusion", "hemagglutinin-neuraminidase", "whole_genome"] # This is only for the expand in rule all
+
+# Expand augur JSON paths
 rule all:
     input:
-        augur_jsons = "auspice/HPIV2.json"
+        augur_jsons = expand("auspice/HPIV2_{segs}-accession.json", segs=segments) ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
 
 ##############################
 # Rule to handle input and config files
@@ -8,12 +19,14 @@ rule all:
 
 rule files:
     input:
+        sequence_length =   "{seg}",
         dropped_strains =   "config/dropped_strains.txt",
         reference =         "ingest/data/references/hpiv2_full_reference.gb"    ,
         lat_longs =         "config/lat_longs.tsv",
-        auspice_config =    "config/auspice_config.json",
+        auspice_config =    "{seg}/config/auspice_config.json",
         colors =            "config/colors.tsv",
-        clades =            "config/clades_genome.tsv",
+        clades =            "{seg}/config/clades_genome.tsv",
+        published_clades =  "config/published_clades.xlsx",
         regions=            "config/geo_regions.tsv",
         metadata=           "data/metadata.tsv",
         extended_metadata=  "data/PF2_UoN_NL_metadata.tsv", 
@@ -102,7 +115,8 @@ rule update_metadata:
         """
     input: 
         public = files.metadata,
-        unpublished = files.extended_metadata
+        unpublished = files.extended_metadata,
+        published_clades = files.published_clades
     output:
         final_metadata = "results/final_metadata.tsv"
     shell:
@@ -110,6 +124,7 @@ rule update_metadata:
        python scripts/merge_tsv.py \
        --inputfile1 {input.public}\
        --inputfile2 {input.unpublished} \
+       --inputfile3 {input.published_clades} \
        --outputfile {output.final_metadata}
 
         """    
@@ -117,65 +132,70 @@ rule update_metadata:
 
 ###########################
 #Nextclade needs the reference in fasta format, whereas Augur prefers the .gb format
-###########################
+# BLAST
+# blast fasta files for HPIV2 proteins
+# Extract protein-specific or whole-genome sequences
+###############################
 
-rule reference_gb_to_fasta:
-    message:
+rule extract:
+    input: 
+        genbank_file = files.reference
+    output: 
+        extracted_fasta = "{seg}/results/extracted.fasta",    
+        extracted_genbank = "{seg}/results/extracted.gbk" 
+    params:
+        product_name = "{seg}"
+    shell:
         """
-        Converting reference sequence from genbank to fasta format and putting it in the results folders 
-        """
-    input:
-        reference = files.reference
+        python scripts/extract_gene_from_whole_genome.py \
+        --genbank_file {input.genbank_file} \
+        --output_fasta {output.extracted_fasta} \
+        --product_name {params.product_name} \
+        --output_genbank {output.extracted_genbank}
 
+        """
+
+
+rule blast:
+    input: 
+        blast_db_file = rules.extract.output.extracted_fasta,  # Provide a BLAST reference
+        seqs_to_blast = rules.merge_sequence_files.output.sequences
     output:
-        reference = "results/reference_sequence.fasta"
-    run:
-        from Bio import SeqIO 
-        SeqIO.convert(input.reference, "genbank", output.reference, "fasta")
+        blast_out = "{seg}/results/blast_out.csv"
+    params:
+        blast_db = "{seg}/results/blast_database"
+    shell:
+        """
+        sed -i 's/-//g' {input.seqs_to_blast}
+        makeblastdb -in {input.blast_db_file} -out {params.blast_db} -dbtype nucl
+        blastn -task blastn -query {input.seqs_to_blast} -db {params.blast_db} \
+            -outfmt '10 qseqid sseqid pident length mismatch gapopen qstart qend sstart \
+            send evalue bitscore qcovs' \
+            -out {output.blast_out} -evalue 0.0005
+        """
 
 
-
-# rule blast:
-#     input: 
-#         blast_db_file = rules.reference_gb_to_fasta.output.reference,  # Provide a BLAST reference
-#         seqs_to_blast = rules.merge_sequence_files.output.sequences
-#     output:
-#         blast_out = "temp/blast_out.csv"
-#     params:
-#         blast_db = "temp/blast_database"
-#     shell:
-#         """
-#         sed -i 's/-//g' {input.seqs_to_blast}
-#         makeblastdb -in {input.blast_db_file} -out {params.blast_db} -dbtype nucl
-#         blastn -task blastn -query {input.seqs_to_blast} -db {params.blast_db} \
-#             -outfmt '10 qseqid sseqid pident length mismatch gapopen qstart qend sstart \
-#             send evalue bitscore qcovs' \
-#             -out {output.blast_out} -evalue 0.0005
-#         """
-
-
-# rule blast_sort:
-#     input:
-#         blast_result = rules.blast.output.blast_out,  # BLAST output for specific proteins
-#         input_seqs = rules.fetch.output.sequences
-#     output:
-#         sequences = "results/sequences.fasta",
-#         blast_length= "results/blast_length.tsv"
-#     params:
-#         min_length = 10000,  # Min length
-#         max_length = 15646 # Max length added 100 to actual length
-#     shell:
-#         """
-#         python scripts/blast_sort.py --blast {input.blast_result} \
-#             --seqs {input.input_seqs} \
-#             --out_seqs {output.sequences} \
-#             --out_length {output.blast_length} \
-#             --min_length {params.min_length} \
-#             --max_length {params.max_length}
-
-        
-#         """
-
+rule blast_sort:
+    input:
+        blast_result = rules.blast.output.blast_out,  # BLAST output for specific proteins
+        input_seqs = rules.merge_sequence_files.output.sequences
+    output:
+        sequences = "{seg}/results/sequences.fasta",
+        blast_length= "{seg}/results/blast_{seg}_length.tsv"
+    params:
+        range = "{seg}",  # Determines which protein (or whole genome) is processed
+        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "whole_genome": 9000}[wildcards.seg],  # Min length 
+        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725, "whole_genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
+    shell:
+        """
+        python scripts/blast_sort.py --blast {input.blast_result} \
+            --seqs {input.input_seqs} \
+            --out_seqs {output.sequences} \
+            --out_length {output.blast_length} \
+            --range {params.range} \
+            --min_length {params.min_length} \
+            --max_length {params.max_length}
+        """
 
 ###########################################################
 
@@ -185,9 +205,9 @@ rule index_sequences:
         Creating an index of sequence composition for filtering.
         """
     input:
-        sequences = rules.merge_sequence_files.output.sequences
+        sequences = rules.blast_sort.output.sequences
     output:
-        sequence_index = "results/sequence_index.tsv"
+        sequence_index = "{seg}/results/sequence_index.tsv"
     #conda: "ingest/workflow/envs/nextstrain.yaml"
     shell:
         """
@@ -206,23 +226,21 @@ rule filter:
           - excluding strains in {input.exclude}
         """
     input:
-        sequences = rules.merge_sequence_files.output.sequences,
+        sequences = rules.blast_sort.output.sequences,
         sequence_index = rules.index_sequences.output.sequence_index,
         # metadata = rules.curate_meta_dates.output.final_metadata,
         metadata = rules.update_metadata.output.final_metadata,
         exclude = files.dropped_strains
     output:
-        sequences = "results/filtered.fasta",
-        metadata = "results/filtered_metadata.tsv"
+        sequences = "{seg}/results/filtered.fasta",
+        metadata = "{seg}/results/filtered_metadata.tsv"
     params:
         #group_by = "country year month", --group-by {params.group_by} \
         #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
         min_date = 1940,
         strain_id_field= "accession",
-        min_length = 10000 #--min-length {params.min_length}
-
-        
-        
+        # min_length = 9000 #--min-length {params.min_length}
+ 
     #conda: "ingest/workflow/envs/nextstrain.yaml"
     shell:
         """
@@ -236,11 +254,9 @@ rule filter:
             --output {output.sequences} \
             --output-metadata {output.metadata} \
             --min-date {params.min_date} \
-            --min-length {params.min_length}
-            
-            
+        
         """
-
+#      --min-length {params.min_length}
 
 
 rule align:
@@ -250,9 +266,9 @@ rule align:
             """
     input:
         sequences = rules.filter.output.sequences,
-        reference = rules.reference_gb_to_fasta.output.reference
+        reference = rules.extract.output.extracted_fasta
     output:
-        alignment = "results/aligned.fasta"
+        alignment = "{seg}/results/aligned.fasta"
 
     params:
             nuc_mismatch_all = 10,
@@ -282,7 +298,7 @@ rule tree:
         alignment = rules.align.output.alignment
 
     output:
-        tree = "results/tree_raw.nwk"
+        tree = "{seg}/results/tree_raw.nwk"
 
     threads: 9
     shell:
@@ -309,11 +325,10 @@ rule refine:
     input:
         tree = rules.tree.output.tree,
         alignment = rules.align.output.alignment,
-        metadata = rules.update_metadata.output.final_metadata,
-        reference = rules.filter.output.metadata
+        metadata = rules.filter.output.metadata,
     output:
-        tree = "results/tree.nwk",
-        node_data = "results/branch_lengths.json"
+        tree = "{seg}/results/tree.nwk",
+        node_data = "{seg}/results/branch_lengths.json"
     params:
         coalescent = "opt",
         date_inference = "marginal",
@@ -351,7 +366,7 @@ rule ancestral:
         alignment = rules.align.output.alignment
 
     output:
-        node_data = "results/nt_muts.json"
+        node_data = "{seg}/results/nt_muts.json"
 
     params:
         inference = "joint"
@@ -370,9 +385,9 @@ rule translate:
     input:
         tree = rules.refine.output.tree,
         node_data = rules.ancestral.output.node_data,
-        reference = files.reference
+        reference = rules.extract.output.extracted_genbank
     output:
-        node_data = "results/aa_muts.json"
+        node_data = "{seg}/results/aa_muts.json"
 
     shell:
         """
@@ -387,9 +402,9 @@ rule traits:
     message: "Inferring ancestral traits for {params.traits!s}"
     input:
         tree = rules.refine.output.tree,
-        metadata = rules.update_metadata.output.final_metadata
+        metadata = rules.filter.output.metadata
     output:
-        node_data = "results/traits.json"
+        node_data = "{seg}/results/traits.json"
         
     params:
         traits = "country",
@@ -408,23 +423,23 @@ rule traits:
 # ##############################
 # # Assign clades or subgenotypes based on list provided
 # ###############################
-# rule clades: 
-#     message: "Assigning clades according to nucleotide mutations"
-#     input:
-#         tree=rules.refine.output.tree,
-#         aa_muts = rules.translate.output.node_data,
-#         nuc_muts = rules.ancestral.output.node_data,
-#         clades = files.clades # TODO: assign mutations to specific clades
-#     output:
-#         clade_data = "results/clades.json"
+rule clades: 
+    message: "Assigning clades according to nucleotide mutations"
+    input:
+        tree=rules.refine.output.tree,
+        aa_muts = rules.translate.output.node_data,
+        nuc_muts = rules.ancestral.output.node_data,
+        clades = files.clades # TODO: assign mutations to specific clades
+    output:
+        clade_data = "{seg}/results/clades.json"
 
-#     shell:
-#         """
-#         augur clades --tree {input.tree} \
-#             --mutations {input.nuc_muts} {input.aa_muts} \
-#             --clades {input.clades} \
-#             --output-node-data {output.clade_data}
-#         """
+    shell:
+        """
+        augur clades --tree {input.tree} \
+            --mutations {input.nuc_muts} {input.aa_muts} \
+            --clades {input.clades} \
+            --output-node-data {output.clade_data}
+        """
 
 # #########################
 # #  EXPORT
@@ -433,12 +448,12 @@ rule export:
     message: "Creating auspice JSONs"
     input:
         tree = rules.refine.output.tree,
-        metadata = rules.update_metadata.output.final_metadata,
+        metadata = rules.filter.output.metadata,
         branch_lengths = rules.refine.output.node_data,
         traits = rules.traits.output.node_data,
         nt_muts = rules.ancestral.output.node_data,
         aa_muts = rules.translate.output.node_data,
-        # clades = rules.clades.output.clade_data,
+        clades = rules.clades.output.clade_data,
         colors = files.colors,
         lat_longs = files.lat_longs,
         auspice_config = files.auspice_config
@@ -446,7 +461,7 @@ rule export:
         strain_id_field= "accession"
 
     output:
-        auspice_json = "auspice/HPIV2.json"
+        auspice_json = "auspice/HPIV2_{seg}-accession.json"
         
     shell:
         """
@@ -455,7 +470,7 @@ rule export:
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
             --node-data {input.branch_lengths} {input.traits} {input.nt_muts} \
-                {input.aa_muts} \
+                {input.aa_muts} {input.clades} \
             --colors {input.colors} \
             --lat-longs {input.lat_longs} \
             --auspice-config {input.auspice_config} \

@@ -31,6 +31,16 @@
         "type": "categorical"
       },
       {
+        "key": "published_clade",
+        "title": "Published Clades",
+        "type": "categorical"
+      },
+      {
+        "key": "published_sub-lineage",
+        "title": "Published Sublineages",
+        "type": "categorical"
+      },
+      {
         "key": "length",
         "title": " Blast Sequence length",
         "type": "continuous"
@@ -51,6 +61,7 @@
     "filters": [
       "country",
       "region",
-      "author"
+      "author",
+      "published_clade"
     ]
   }
