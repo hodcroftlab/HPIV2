@@ -1,6 +1,34 @@
-# Seasonal_Coronaviruses
-Human Seasonal Coronaviruses (HCov)
+# HPIV2 Nextstrain Analysis
+This repository provides a comprehensive Nextstrain analysis of Human Parainfluenza Virus 2 (HPIV2). The build includes curated sequences, metadata, and a full phylogenetic workflow powered by Snakemake.
 
-## Step 1 
+You can run the build on full genome, hemagglutinin-neuraminidase or fusion sequences (typically ≥15000,  ≥1700  or ≥1600 bp, respectively) and visualize phylogenies using Auspice.
 
-Use scripts/extract_gene_from_whole_genome.py to extract protein-coding genes as FASTA files from a reference genome in .gb format.
+## Overview
+This analysis includes:
+
+A Snakemake-based workflow to run a full-genome, fusion or hemagglutinin-neuraminidase gene ¨[Nextstrain](https://nextstrain.org/) build
+
+Sequence ingestion (automated or manual)
+
+Configurable metadata and visualization settings
+
+Output files compatible with Auspice for interactive exploration
+
+If you're unfamiliar with Nextstrain or need help setting it up, refer to the official Nextstrain documentation.
+
+## Configuration Files
+Configuration files are located in config/ and whole_genome/config/. These include:
+
+colors.tsv: Color assignments for clades or regions
+
+geo_regions.tsv: Mapping of countries to regions
+
+lat_longs.tsv: Latitude and longitude for geographic visualization
+
+dropped_strains.txt: List of excluded strains
+
+clades_genome.tsv: (Optional) Clade definitions for coloring or grouping
+
+reference_sequence.gb: GenBank-formatted reference genome
+
+auspice_config.json: Auspice settings for customizing visualization
