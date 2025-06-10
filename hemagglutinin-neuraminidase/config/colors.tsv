@@ -22,7 +22,7 @@ country	Malawi	#73AF61
 country	Mauritius	#83CF71
 country	Mozambique	#93EF81
 country	Rwanda	#A3FF91
-country	Seychelles	#B3FFA1
+country	Seychelles	#FF3333
 country	Somalia	#C3FFB1
 country	Tanzania	#74BF51
 country	Uganda	#84DF61
@@ -68,7 +68,7 @@ country	United Kingdom	#900C3F
 country	Albania	#FF7F4D
 country	Andorra	#FF6F4D
 country	Bosnia and Herzegovina	#FF5F4D
-country	Croatia	#FF4F4D
+country	Croatia	#26BB98
 country	Greece	#FF3F4D
 country	Italy	#FF2F4D
 country	Malta	#FF1F4D
@@ -99,8 +99,8 @@ country	Germany	#C70039
 country	Liechtenstein	#FF6666
 country	Luxembourg	#FF5555
 country	Monaco	#FF4444
-country	Netherlands	#FF3333
-country	Switzerland	#FF2222
+country	Netherlands	#B3FFA1
+country	Switzerland	#8A1DAD
 
 
 country	Antigua and Barbuda	#FF9D27
@@ -156,7 +156,7 @@ country	Malaysia	#8145DF
 country	Myanmar	#4C187E
 country	Philippines	#59199B
 country	Singapore	#6E1985
-country	Thailand	#8A1DAD
+country	Thailand	#FF2222
 country	Timor-Leste	#AA23D1
 country	Vietnam	#C229F4
 

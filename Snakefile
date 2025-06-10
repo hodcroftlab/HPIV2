@@ -26,11 +26,12 @@ rule files:
         auspice_config =    "{seg}/config/auspice_config.json",
         colors =            "config/colors.tsv",
         clades =            "{seg}/config/clades_genome.tsv",
-        published_clades =  "config/published_clades.xlsx",
+        published_clades =  "{seg}/config/published_clades.xlsx",
         regions=            "config/geo_regions.tsv",
         metadata=           "data/metadata.tsv",
         extended_metadata=  "data/PF2_UoN_NL_metadata.tsv", 
-        unpublished_sequences= "data/PF2_UoN_NL_Clair3_all.renamed.fas" 
+        unpublished_sequences= "data/PF2_UoN_NL_Clair3_all.renamed.fas" ,
+        updated_dates = "data/updated_dates.xlsx"
 
 files = rules.files.input
 
@@ -116,15 +117,17 @@ rule update_metadata:
     input: 
         public = files.metadata,
         unpublished = files.extended_metadata,
-        published_clades = files.published_clades
+        published_clades = files.published_clades,
+        updated_dates = files.updated_dates
     output:
-        final_metadata = "results/final_metadata.tsv"
+        final_metadata = "{seg}/results/final_metadata.tsv"
     shell:
         """
        python scripts/merge_tsv.py \
        --inputfile1 {input.public}\
        --inputfile2 {input.unpublished} \
        --inputfile3 {input.published_clades} \
+       --inputfile4 {input.updated_dates} \
        --outputfile {output.final_metadata}
 
         """    
@@ -233,7 +236,8 @@ rule filter:
         exclude = files.dropped_strains
     output:
         sequences = "{seg}/results/filtered.fasta",
-        metadata = "{seg}/results/filtered_metadata.tsv"
+        metadata = "{seg}/results/filtered_metadata.tsv",
+        log = "{seg}/results/output_log.tsv"
     params:
         #group_by = "country year month", --group-by {params.group_by} \
         #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
@@ -251,8 +255,9 @@ rule filter:
             --metadata-id-columns {params.strain_id_field} \
             --exclude {input.exclude} \
             --exclude-ambiguous-dates-by year \
-            --output {output.sequences} \
+            --output-sequences {output.sequences} \
             --output-metadata {output.metadata} \
+            --output-log {output.log} \
             --min-date {params.min_date} \
         
         """
@@ -268,7 +273,8 @@ rule align:
         sequences = rules.filter.output.sequences,
         reference = rules.extract.output.extracted_fasta
     output:
-        alignment = "{seg}/results/aligned.fasta"
+        alignment = "{seg}/results/aligned.fasta",
+        tsv = "{seg}/results/aligned.tsv"
 
     params:
             nuc_mismatch_all = 10,
@@ -282,7 +288,8 @@ rule align:
         --min-length {params.nuc_seed_length} \
         --include-reference false \
         --retry-reverse-complement true \
-        --output-fasta {output.alignment} 
+        --output-fasta {output.alignment} \
+        --output-tsv {output.tsv}
         """
 
 ##############################
@@ -505,6 +512,7 @@ rule clean:
     message: "Removing directories: {params}"
     params:
         "*/results/*",
+        "results/*",
         "auspice/*",
         "temp/*", 
         "data/metadata.tsv",

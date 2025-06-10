@@ -7,9 +7,12 @@ auspice/
 ingest/.snakemake/
 ingest/benchmarks/
 ingest/logs/
+ingest/data/*
+!ingest/data/references/
+ingest/data/references/nextclade.tsv
 
-
-
+*.code-workspace
+*.json 
 */results/*
 */temp/
 
@@ -27,5 +30,9 @@ scripts/bin
 results/sequence_index.tsv
 results/aa_muts.json
 results/aligned-delim.fasta.log
-/results
 /temp
+*/results/
+config/clades_genome.tsv
+config/published_clades.xlsx
+*.xlsx
+/results

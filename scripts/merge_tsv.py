@@ -9,24 +9,30 @@ def parse_args():
     parser.add_argument('--inputfile1', required=True, help='First TSV input file')
     parser.add_argument('--inputfile2', required=True, help='Second TSV input file')
     parser.add_argument('--inputfile3', required=True, help='Excel with published clades')
+    parser.add_argument('--inputfile4', required=True, help='Excel with updated dates')
     parser.add_argument('--outputfile',  required=True, help='Merged output file')
     
     return parser.parse_args()
 
 
-def merge_tsv(inputfile1, inputfile2, inputfile3, outputfile):
+def merge_tsv(inputfile1, inputfile2, inputfile3, inputfile4,outputfile):
     df1 = pd.read_csv(inputfile1, sep="\t")
     df2 = pd.read_csv(inputfile2, sep="\t")
     df3 = pd.read_excel(inputfile3)
-
-    # print("metadata.tsv columns:", df1.columns.tolist())
-    # print("PF2_UoN_NL_metadata.tsv columns:", df2.columns.tolist())
-
+    df4 = pd.read_excel(inputfile4)
+    
     merged12 = pd.merge(df1, df2, on=["accession", "country", "date"], how="outer")
     merged123 = pd.merge(merged12, df3, on=["accession"], how="outer")
-    merged123.to_csv(outputfile, sep="\t", index=False)
+    merged123.set_index('accession', inplace=True)
+    df4.set_index('accession', inplace=True)
+    merged123.update(df4)
+    
+    merged123.to_csv(outputfile, sep="\t", index=True)
+
+
+
 
 
 if __name__ == "__main__":
     args = parse_args()
-    merge_tsv(args.inputfile1, args.inputfile2, args.inputfile3,args.outputfile)
+    merge_tsv(args.inputfile1, args.inputfile2, args.inputfile3, args.inputfile4,args.outputfile)

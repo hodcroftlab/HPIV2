@@ -41,6 +41,11 @@
         "type": "categorical"
       },
       {
+        "key": "nottingham_sample",
+        "title": "Nottingham Samples",
+        "type": "categorical"
+      },
+      {
         "key": "length",
         "title": " Blast Sequence length",
         "type": "continuous"

@@ -1,3 +1,14 @@
 clade	gene	site	alt
-Cluster 2	nuc	93	C
-Cluster 1	nuc	96	G
+G1	nuc	84	C
+G1	nuc	246	T
+G1	nuc	632	G
+G1	nuc	1626	A
+G3	nuc	288	G
+G3	nuc	1020	A
+G3	nuc	1135	A
+G3	nuc	1439	C
+G3	nuc	1521	T
+G4	nuc	219	A
+G4	nuc	381	G
+G4	nuc	1246	G
+G4	nuc	1540	G
