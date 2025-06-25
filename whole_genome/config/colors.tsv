@@ -63,12 +63,12 @@ country	Latvia	#FF6969
 country	Lithuania	#FF5959
 country	Norway	#FF4949
 country	Sweden	#FF3939
-country	United Kingdom	#900C3F
+country	United Kingdom	#FF007F
 
 country	Albania	#FF7F4D
 country	Andorra	#FF6F4D
 country	Bosnia and Herzegovina	#FF5F4D
-country	Croatia	#26BB98
+country	Croatia	#66FF00
 country	Greece	#FF3F4D
 country	Italy	#FF2F4D
 country	Malta	#FF1F4D
@@ -99,8 +99,8 @@ country	Germany	#C70039
 country	Liechtenstein	#FF6666
 country	Luxembourg	#FF5555
 country	Monaco	#FF4444
-country	Netherlands	#B3FFA1
-country	Switzerland	#8A1DAD
+country	Netherlands	#08E8DE
+country	Switzerland	#FFF000
 
 
 country	Antigua and Barbuda	#FF9D27
@@ -123,13 +123,13 @@ country	Guatemala	#FFB03A
 country	Honduras	#FFB13B
 country	Nicaragua	#FFB23C
 country	Panama	#FFB33D
-country	Canada	#FF9A1B
+country	Canada	#2DAEFD
 country	Mexico	#E2942B
-country	USA	#F2A43B
+country	USA	#FFAA1D
 
-country	China	#0E3A8A
+country	China	#8E3CCB
 country	Hong Kong	#0E3A89
-country	Japan	#60A5FA
+country	Japan	#660033
 country	Taiwan	#1E88E5
 country	Mongolia	#7AA7FF
 country	North Korea	#2150D4
@@ -158,7 +158,7 @@ country	Philippines	#59199B
 country	Singapore	#6E1985
 country	Thailand	#FF2222
 country	Timor-Leste	#AA23D1
-country	Vietnam	#C229F4
+country	Vietnam	#D49064
 
 country	Armenia	#214EBC
 country	Azerbaijan	#316ECC
@@ -191,7 +191,7 @@ country	Solomon Islands	#87DDD8
 country	Tonga	#97EDEA
 country	Tuvalu	#48AE91
 country	Vanuatu	#58BEA3
-country	Argentina	#D27424
+country	Argentina	#00008B
 country	Bolivia	#E28434
 country	Brazil	#BF6E2E
 country	Chile	#E28535
@@ -210,21 +210,23 @@ region	central africa	#13F672
 region	western africa	#9DFBC4
 region	southern africa	#C8E6C9
 
-region	northern europe	#FD151B
+region	Europe	#FF007F
 region	southern europe	#F53500
 region	eastern europe	#AC0006
 region	western europe	#FF5733
 
 region	caribbean	#FFB326
 region	central america	#C99739
-region	north america	#FEC601
-region	south america	#BF6109
+region	North America	#08E8DE
+region	South America	#FFF000
 
-region	eastern asia	#1E88E5
+region	Asia	#66FF00
 region	japan korea	#026AF2
 region	central asia	#0D47A1
 region	southern asia	#0A0074
 region	south-eastern asia	#8157C4
 region	western asia	#6C0D79
+
+region	oceania	#26A69A
 
 region	oceania	#26A69A

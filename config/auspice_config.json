@@ -1,7 +1,8 @@
 {
     "title": "Parainfluenza type 2 virus ",
     "maintainers": [
-      {"name": "Nosihle Msomi", "url": "https://www.swisstph.ch/en/staff/profile/people/nosihle-msomi"}
+      {"name": "Nosihle Msomi", "url": "https://www.swisstph.ch/en/staff/profile/people/nosihle-msomi"}, 
+      {"name": "Emma Hodcroft", "url": "https://www.swisstph.ch/en/staff/profile/people/emma-hodcroft"}
     ],
     "build_url": "https://github.com/hodcroftlab/HPIV2",
     "colorings": [

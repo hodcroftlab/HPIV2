@@ -21,7 +21,7 @@ def merge_tsv(inputfile1, inputfile2, inputfile3, inputfile4,outputfile):
     df3 = pd.read_excel(inputfile3)
     df4 = pd.read_excel(inputfile4)
     
-    merged12 = pd.merge(df1, df2, on=["accession", "country", "date"], how="outer")
+    merged12 = pd.merge(df1, df2, on=["accession", "country", "date", "region"], how="outer")
     merged123 = pd.merge(merged12, df3, on=["accession"], how="outer")
     merged123.set_index('accession', inplace=True)
     df4.set_index('accession', inplace=True)
