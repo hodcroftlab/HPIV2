@@ -32,3 +32,12 @@ clades_genome.tsv: (Optional) Clade definitions for coloring or grouping
 reference_sequence.gb: GenBank-formatted reference genome
 
 auspice_config.json: Auspice settings for customizing visualization
+
+## Ingest 
+
+To fetch the reference sequence from Genbank
+
+''' python3 ingest/bin/generate_from_genbank.py --reference "NC_003443" --output-dir ingest/data/references/ '''
+
+CDS fields were specified manually and updated in the Snakefile to reflect the same  field names 
+

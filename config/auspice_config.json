@@ -1,8 +1,8 @@
 {
     "title": "Parainfluenza type 2 virus ",
     "maintainers": [
-      {"name": "Nosihle Msomi", "url": "https://www.swisstph.ch/en/staff/profile/people/nosihle-msomi"}, 
-      {"name": "Emma Hodcroft", "url": "https://www.swisstph.ch/en/staff/profile/people/emma-hodcroft"}
+      {"name": "Nosihle Msomi", "url": "https://eve-lab.org/people/nosihle-msomi/"}, 
+      {"name": "Emma Hodcroft", "url": "https://eve-lab.org/people/emma-hodcroft/"}
     ],
     "build_url": "https://github.com/hodcroftlab/HPIV2",
     "colorings": [
@@ -42,8 +42,18 @@
         "type": "categorical"
       },
       {
+        "key": "study_samples",
+        "title": "Study Samples",
+        "type": "categorical"
+      },
+      {
         "key": "nottingham_sample",
         "title": "Nottingham Samples",
+        "type": "categorical"
+      },
+      {
+        "key": "leiden_sample",
+        "title": "Leiden Samples",
         "type": "categorical"
       },
       {

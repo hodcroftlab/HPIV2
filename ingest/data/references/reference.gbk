@@ -1,18 +1,32 @@
-LOCUS       X57559                 15646 bp    RNA     linear   VRL 21-JUN-2005
-DEFINITION  Parainfluenza type 2 virus NP, P, M, F, HM and L genes for
-            nucleocapsid protein, phospho-protein, matrix protein, fusion
-            protein, hemagglutinin-neuramidase and Large protein respectively.
-ACCESSION   X57559
-VERSION     X57559.1
-KEYWORDS    F gene; fusion protein; haemagglutinin neuraminidase; HN gene; L
-            gene; large protein; M-gene; matrix protein; NP gene; nucleocapsid
-            protein; p gene; parainfluenza virus; phosphoprotein.
+LOCUS       NC_003443              15646 bp    ss-RNA  linear   VRL 13-AUG-2018
+DEFINITION  Human rubulavirus 2, complete genome.
+ACCESSION   NC_003443
+VERSION     NC_003443.1
+DBLINK      BioProject: PRJNA485481
+KEYWORDS    RefSeq; F gene; fusion protein; haemagglutinin neuraminidase; HN
+            gene; L gene; large protein; M-gene; matrix protein; NP gene;
+            nucleocapsid protein; p gene; parainfluenza virus; phosphoprotein.
 SOURCE      Human orthorubulavirus 2
   ORGANISM  Human orthorubulavirus 2
             Viruses; Riboviria; Orthornavirae; Negarnaviricota; Haploviricotina;
             Monjiviricetes; Mononegavirales; Paramyxoviridae; Rubulavirinae;
             Orthorubulavirus; Orthorubulavirus laryngotracheitidis.
-REFERENCE   1  (bases 1 to 15646)
+REFERENCE   1  (bases 8743 to 15646)
+  AUTHORS   Kawano,M., Okamoto,K., Bando,H., Kondo,K., Tsurudome,M., Komada,H.,
+            Nishio,M. and Ito,Y.
+  TITLE     Characterizations of the human parainfluenza type 2 virus gene
+            encoding the L protein and the intergenic sequences
+  JOURNAL   Nucleic Acids Res. 19 (10), 2739-2746 (1991)
+   PUBMED   1645865
+REFERENCE   2
+  AUTHORS   Ohgimoto,S., Bando,H., Kawano,M., Okamoto,K., Kondo,K.,
+            Tsurudome,M., Nishio,M. and Ito,Y.
+  TITLE     Sequence analysis of P gene of human parainfluenza type 2 virus: P
+            and cysteine-rich proteins are translated by two mRNAs that differ
+            by two nontemplated G residues
+  JOURNAL   Virology 177 (1), 116-123 (1990)
+   PUBMED   2162103
+REFERENCE   3  (bases 1 to 15646)
   AUTHORS   Kawano,M., Bando,H., Yuasa,T., Kondo,K., Tsurudome,M., Komada,H.,
             Nishio,M. and Ito,Y.
   TITLE     Sequence determination of the hemagglutinin-neuraminidase (HN) gene
@@ -21,87 +35,96 @@ REFERENCE   1  (bases 1 to 15646)
             are infectious to humans
   JOURNAL   Virology 174 (1), 308-313 (1990)
    PUBMED   2152995
-REFERENCE   2  (bases 8743 to 15646)
-  AUTHORS   Kawano,M., Okamoto,K., Bando,H., Kondo,K., Tsurudome,M., Komada,H.,
-            Nishio,M. and Ito,Y.
-  TITLE     Characterizations of the human parainfluenza type 2 virus gene
-            encoding the L protein and the intergenic sequences
-  JOURNAL   Nucleic Acids Res. 19 (10), 2739-2746 (1991)
-   PUBMED   1645865
-REFERENCE   3  (bases 1 to 15646)
+REFERENCE   4  (bases 1 to 15646)
+  CONSRTM   NCBI Genome Project
+  TITLE     Direct Submission
+  JOURNAL   Submitted (16-MAR-2002) National Center for Biotechnology
+            Information, NIH, Bethesda, MD 20894, USA
+REFERENCE   5  (bases 1 to 15646)
   AUTHORS   Kawano,M.
   TITLE     Direct Submission
   JOURNAL   Submitted (04-MAR-1991) M. Kawano, Dept of Microbiology, Mie
             University School of Medicine, 2-174 Edobashi, Tsu-Shi Mie
             Prefecture 514, Japan
-COMMENT     Sequence overlaps with M38200 & M37751.
+COMMENT     VALIDATED REFSEQ: This record has undergone validation or
+            preliminary review. The reference sequence was derived from X57559.
+            Sequence overlaps with M38200 & M37751.
+            COMPLETENESS: full length.
 FEATURES             Location/Qualifiers
      source          1..15646
                      /organism="Human orthorubulavirus 2"
                      /mol_type="genomic RNA"
                      /db_xref="taxon:2560525"
      CDS             157..1785
-                     /ID="cds-CAA40783.1"
-                     /Dbxref="GOA:P21737,InterPro:IPR002021,UniProtKB/Swiss-Prot
-                     :P21737,NCBI_GP:CAA40783.1"
-                     /Name="nucleocapsid_"
+                     /ID="cds-NP_598401.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P21737,GenBank:NP_598401.1,Ge
+                     neID:935191"
+                     /Name="nucleocapsid"
                      /gbkey="CDS"
                      /gene="NP"
+                     /locus_tag="nucleocapsid"
                      /product="nucleocapsid protein"
-                     /protein_id="CAA40783.1"
-                     /locus_tag="nucleocapsid_"
-     CDS             1993..2670
-                     /ID="cds-CAA40784.1"
-                     /Dbxref="GOA:P23057,InterPro:IPR004897,UniProtKB/Swiss-Prot
-                     :P23057,NCBI_GP:CAA40784.1"
-                     /Name="phospho-protein"
+                     /protein_id="NP_598401.1"
+     CDS             join(1993..2481,2480..3178)
+                     /ID="cds-NP_599019.1"
+                     /Dbxref="GenBank:NP_599019.1,GeneID:935190"
+                     /Name="p-protein"
+                     /exception="RNA editing"
                      /gbkey="CDS"
                      /gene="V"
-                     /product="phospho-protein"
-                     /protein_id="CAA40784.1"
-                     /locus_tag="phospho-protein"
+                     /locus_tag="p-protein"
+                     /product="p-protein"
+                     /protein_id="NP_599019.1"
+     CDS             1993..2670
+                     /ID="cds-NP_598402.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P23057,GenBank:NP_598402.1,Ge
+                     neID:935190"
+                     /Name="v-protein"
+                     /gbkey="CDS"
+                     /gene="V"
+                     /locus_tag="v-protein"
+                     /product="v-protein"
+                     /protein_id="NP_598402.1"
      CDS             3479..4612
-                     /ID="cds-CAA40785.1"
-                     /Dbxref="GOA:P24266,InterPro:IPR000982,UniProtKB/Swiss-Prot
-                     :P24266,NCBI_GP:CAA40785.1"
-                     /Name="matrix_protein"
+                     /ID="cds-NP_598403.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P24266,GenBank:NP_598403.1,Ge
+                     neID:935187"
+                     /Name="matrix"
                      /gbkey="CDS"
                      /gene="M"
+                     /locus_tag="matrix"
                      /product="matrix protein"
-                     /protein_id="CAA40785.1"
-                     /locus_tag="matrix_protein"
+                     /protein_id="NP_598403.1"
      CDS             4789..6444
-                     /ID="cds-CAA40786.1"
-                     /Dbxref="GOA:P26629,InterPro:IPR000776,UniProtKB/Swiss-Prot
-                     :P26629,NCBI_GP:CAA40786.1"
-                     /Name="fusion_protein_"
+                     /ID="cds-NP_598404.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P26629,GenBank:NP_598404.1,Ge
+                     neID:935186"
+                     /Name="fusion"
                      /gbkey="CDS"
                      /gene="F"
+                     /locus_tag="fusion"
                      /product="fusion protein"
-                     /protein_id="CAA40786.1"
-                     /locus_tag="fusion_protein_"
+                     /protein_id="NP_598404.1"
      CDS             6817..8532
-                     /ID="cds-CAA40787.1"
-                     /Dbxref="GOA:P25466,InterPro:IPR000665,InterPro:IPR011040,I
-                     nterPro:IPR016285,UniProtKB/Swiss-Prot:P25466,NCBI_GP:CAA40
-                     787.1"
-                     /Name="hemagglutinin-neuraminadase"
+                     /ID="cds-NP_598405.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P25466,GenBank:NP_598405.1,Ge
+                     neID:935188"
+                     /Name="hemagglutinin-neuraminidase"
                      /gbkey="CDS"
                      /gene="HN"
+                     /locus_tag="hemagglutinin-neuraminidase"
                      /product="hemagglutinin-neuraminidase"
-                     /protein_id="CAA40787.1"
-                     /locus_tag="hemagglutinin-neuraminadase"
+                     /protein_id="NP_598405.1"
      CDS             8793..15581
-                     /ID="cds-CAA40788.1"
-                     /Dbxref="GOA:P26676,InterPro:IPR001016,InterPro:IPR002877,I
-                     nterPro:IPR014023,InterPro:IPR016269,UniProtKB/Swiss-Prot:P
-                     26676,NCBI_GP:CAA40788.1"
-                     /Name="Large_protein"
+                     /ID="cds-NP_598406.1"
+                     /Dbxref="UniProtKB/Swiss-Prot:P26676,GenBank:NP_598406.1,Ge
+                     neID:935189"
+                     /Name="large-protein"
                      /gbkey="CDS"
                      /gene="L"
+                     /locus_tag="large-protein"
                      /product="Large protein"
-                     /protein_id="CAA40788.1"
-                     /locus_tag="Large_protein"
+                     /protein_id="NP_598406.1"
 ORIGIN
         1 accaagggga gaatcagatg gcatcgttat atgacgaatt gcaaaaagat tacgtaggtc
        61 cggaaccact agattcggtg ccggtaacga ttccagtttt atactatctg atcattctct

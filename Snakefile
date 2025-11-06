@@ -3,10 +3,10 @@
 #         augur_jsons = "auspice/HPIV2.json"
 
 wildcard_constraints:
-    seg="fusion|hemagglutinin-neuraminidase|whole_genome"  
+    seg="fusion|hemagglutinin-neuraminidase|v-protein|p-protein|whole_genome"  
 
 # Define segments to analyze
-segments = ["fusion", "hemagglutinin-neuraminidase", "whole_genome"] # This is only for the expand in rule all
+segments = ["fusion", "hemagglutinin-neuraminidase", "v-protein", "p-protein", "whole_genome"] # This is only for the expand in rule all
 
 # Expand augur JSON paths
 rule all:
@@ -21,7 +21,7 @@ rule files:
     input:
         sequence_length =   "{seg}",
         dropped_strains =   "config/dropped_strains.txt",
-        reference =         "ingest/data/references/hpiv2_full_reference.gb"    ,
+        reference =         "ingest/data/references/reference.gbk"    ,
         lat_longs =         "config/lat_longs.tsv",
         auspice_config =    "{seg}/config/auspice_config.json",
         colors =            "config/colors.tsv",
@@ -29,11 +29,12 @@ rule files:
         published_clades =  "{seg}/config/published_clades.xlsx",
         regions=            "config/geo_regions.tsv",
         metadata=           "data/metadata.tsv",
-        extended_metadata=  "data/PF2_UoN_NL_metadata.tsv", 
+        extended_metadata=  "data/PF2_UoN_NL_metadata.xlsx", 
         unpublished_sequences= "data/PF2_UoN_NL_Clair3_all.renamed.fas" ,
         updated_dates = "data/updated_dates.xlsx"
 
 files = rules.files.input
+FETCH_SEQUENCES = True
 
 ##############################
 # Download from NBCI Virus with ingest snakefile
@@ -44,23 +45,24 @@ files = rules.files.input
 # workdir: ".."
 
 
-rule fetch:
-    input:
-        dir = "ingest"
-    output:
-        sequences="data/sequences.fasta",
-        metadata=files.metadata
-    params:
-        seq="ingest/data/sequences.fasta",
-        meta="ingest/data/metadata.tsv"
-    shell:
-        """
-        cd {input.dir} 
-        snakemake --cores 9 all
-        cd ../
-        cp -u {params.seq} {output.sequences}
-        cp -u {params.meta} {output.metadata}
-        """
+if FETCH_SEQUENCES == True:
+    rule fetch:
+        input:
+            dir = "ingest"
+        output:
+            sequences="data/sequences.fasta",
+            metadata=files.metadata
+        params:
+            seq="ingest/data/sequences.fasta",
+            meta="ingest/data/metadata.tsv"
+        shell:
+            """
+            cd {input.dir} 
+            snakemake --cores 9 all
+            cd ../
+            cp -u {params.seq} {output.sequences}
+            cp -u {params.meta} {output.metadata}
+            """
 
 
 ###################################################
@@ -99,7 +101,7 @@ rule merge_sequence_files:
         Merging publicly available sequences with unpublished sequences"
         """
     input:
-        public = rules.fetch.output,
+        public = rules.fetch.output.sequences,
         unpublished = files.unpublished_sequences 
     output:
         sequences = "results/all_sequences.fasta"
@@ -187,8 +189,8 @@ rule blast_sort:
         blast_length= "{seg}/results/blast_{seg}_length.tsv"
     params:
         range = "{seg}",  # Determines which protein (or whole genome) is processed
-        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "whole_genome": 9000}[wildcards.seg],  # Min length 
-        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725, "whole_genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
+        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "v-protein" : 406, "p-protein": 700,  "whole_genome": 9000}[wildcards.seg],  # Min length 
+        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725, "v-protein" : 680, "p-protein": 1200, "whole_genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
     shell:
         """
         python scripts/blast_sort.py --blast {input.blast_result} \
@@ -231,7 +233,6 @@ rule filter:
     input:
         sequences = rules.blast_sort.output.sequences,
         sequence_index = rules.index_sequences.output.sequence_index,
-        # metadata = rules.curate_meta_dates.output.final_metadata,
         metadata = rules.update_metadata.output.final_metadata,
         exclude = files.dropped_strains
     output:
@@ -239,13 +240,8 @@ rule filter:
         metadata = "{seg}/results/filtered_metadata.tsv",
         log = "{seg}/results/output_log.tsv"
     params:
-        #group_by = "country year month", --group-by {params.group_by} \
-        #sequences_per_group = 20,  --sequences-per-group {params.sequences_per_group} \
         min_date = 1940,
         strain_id_field= "accession",
-        # min_length = 9000 #--min-length {params.min_length}
- 
-    #conda: "ingest/workflow/envs/nextstrain.yaml"
     shell:
         """
         augur filter \
