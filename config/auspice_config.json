@@ -22,6 +22,16 @@
         "type": "categorical"
       },
       {
+        "key": "published_clade",
+        "title": "Published WG Clades",
+        "type": "categorical"
+      },
+      {
+        "key": "HN_clades",
+        "title": "Published HN Clades",
+        "type": "categorical"
+      },
+      {
         "key": "country",
         "title": "Country",
         "type": "categorical"
@@ -29,16 +39,6 @@
       {
         "key": "region",
         "title": "Region",
-        "type": "categorical"
-      },
-      {
-        "key": "published_clade",
-        "title": "Published Clades",
-        "type": "categorical"
-      },
-      {
-        "key": "published_sub-lineage",
-        "title": "Published Sublineages",
         "type": "categorical"
       },
       {
@@ -75,9 +75,10 @@
       "map_triplicate": true
     },
     "filters": [
+      "published_clade",
+      "HN_clades",
       "country",
       "region",
-      "author",
-      "published_clade"
+      "author"
     ]
   }

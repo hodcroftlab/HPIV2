@@ -22,7 +22,7 @@ country	Malawi	#73AF61
 country	Mauritius	#83CF71
 country	Mozambique	#93EF81
 country	Rwanda	#A3FF91
-country	Seychelles	#FF3333
+country	Seychelles	#B3FFA1
 country	Somalia	#C3FFB1
 country	Tanzania	#74BF51
 country	Uganda	#84DF61
@@ -63,12 +63,12 @@ country	Latvia	#FF6969
 country	Lithuania	#FF5959
 country	Norway	#FF4949
 country	Sweden	#FF3939
-country	United Kingdom	#FF007F
+country	United Kingdom	#900C3F
 
 country	Albania	#FF7F4D
 country	Andorra	#FF6F4D
 country	Bosnia and Herzegovina	#FF5F4D
-country	Croatia	#66FF00
+country	Croatia	#FF4F4D
 country	Greece	#FF3F4D
 country	Italy	#FF2F4D
 country	Malta	#FF1F4D
@@ -99,8 +99,8 @@ country	Germany	#C70039
 country	Liechtenstein	#FF6666
 country	Luxembourg	#FF5555
 country	Monaco	#FF4444
-country	Netherlands	#08E8DE
-country	Switzerland	#FFF000
+country	Netherlands	#FF3333
+country	Switzerland	#FF2222
 
 
 country	Antigua and Barbuda	#FF9D27
@@ -123,13 +123,13 @@ country	Guatemala	#FFB03A
 country	Honduras	#FFB13B
 country	Nicaragua	#FFB23C
 country	Panama	#FFB33D
-country	Canada	#2DAEFD
+country	Canada	#FF9A1B
 country	Mexico	#E2942B
-country	USA	#FFAA1D
+country	USA	#F2A43B
 
-country	China	#8E3CCB
+country	China	#0E3A8A
 country	Hong Kong	#0E3A89
-country	Japan	#660033
+country	Japan	#60A5FA
 country	Taiwan	#1E88E5
 country	Mongolia	#7AA7FF
 country	North Korea	#2150D4
@@ -156,9 +156,9 @@ country	Malaysia	#8145DF
 country	Myanmar	#4C187E
 country	Philippines	#59199B
 country	Singapore	#6E1985
-country	Thailand	#FF2222
+country	Thailand	#8A1DAD
 country	Timor-Leste	#AA23D1
-country	Vietnam	#D49064
+country	Vietnam	#C229F4
 
 country	Armenia	#214EBC
 country	Azerbaijan	#316ECC
@@ -191,7 +191,7 @@ country	Solomon Islands	#87DDD8
 country	Tonga	#97EDEA
 country	Tuvalu	#48AE91
 country	Vanuatu	#58BEA3
-country	Argentina	#00008B
+country	Argentina	#D27424
 country	Bolivia	#E28434
 country	Brazil	#BF6E2E
 country	Chile	#E28535
@@ -204,29 +204,69 @@ country	Suriname	#E38838
 country	Uruguay	#D77929
 country	Venezuela	#E48939
 
-region	northern africa	#023618
-region	eastern africa	#058A3C
-region	central africa	#13F672
-region	western africa	#9DFBC4
-region	southern africa	#C8E6C9
+region	africa	#5AA84A
+region	europe	#A21815
+region	north america	#F2A43B
+region	south america	#BF6E2E
+region	asia	#0E3A8A
+region	oceania	#469D8F
 
-region	Europe	#FF007F
-region	southern europe	#F53500
-region	eastern europe	#AC0006
-region	western europe	#FF5733
+BC	DTTQTF	#000075
+BC	DTTQAF	#bfef45
+BC	DTVQAF	#b1ffdf
+BC	DTAQAF	#4363d8
+BC	DTARAF	#f8a46a
+BC	DTAQTF	#911eb4
+BC	NTEQTF	#f58231
+BC	NAEQTF	#f032e6
+BC	NAERTF	#42d4f4
+BC	NTERVY	#3cb44b
+BC	NTERIY	#ffe119
+BC	NTGRIY	#469990
+BC	NTERTY	#e6194B
+BC	NTERTF	#9A6324
+BC	other	#a9a9a9
 
-region	caribbean	#FFB326
-region	central america	#C99739
-region	North America	#08E8DE
-region	South America	#FFF000
+DE	NGSSNSTYM	#6d6c6c
+DE	NGSSNNTYM	#42d4f4
+DE	NGSSSNTYM	#f032e6
+DE	NDSSNNTYM	#ffe119
+DE	NGSSNNTYV	#e6194B
+DE	NGS-NNTYV	#9A9531
+DE	NGSN-NTYV	#9A9532
+DE	NGGSNNTYV	#f7adec
+DE	NGGNNNTYV	#A1DB87
+DE	SGSSNNTYV	#6b4519
+DE	NDSSNNTYV	#f8a46a
+DE	NGSSN-TYV	#b1ffdf
+DE	NGSGNNTYV	#3cb44b
+DE	NGSSNNAYV	#bfef45
+DE	NGSSNNSYV	#911eb4
+DE	NGSNNNTYV	#4363d8
+DE	NGSNNNAYV	#000075
+DE	-GSSNSTYM	#ffd8b1
+DE	-GSNNSTYM	#469990
+DE	-SSSNSTYT	#9A6324
+DE	SSSN-STYT	#9A6325
+DE	-SSSNSTYA	#f58231
+DE	SSSN-STYA	#f58232
+DE	other	#a9a9a9
 
-region	Asia	#66FF00
-region	japan korea	#026AF2
-region	central asia	#0D47A1
-region	southern asia	#0A0074
-region	south-eastern asia	#8157C4
-region	western asia	#6C0D79
-
-region	oceania	#26A69A
-
-region	oceania	#26A69A
+CTERM	KEKANDVTHNIT	#f58231
+CTERM	KERASDVTHNIT	#42d4f4
+CTERM	KERASDVTHNIN	#f032e6
+CTERM	KERANDVTHNIN	#f8a46a
+CTERM	KERANNVTHNIT	#ffe119
+CTERM	KDRANDVTHNIT	#e6194B
+CTERM	KKRANDVTHNIT	#bfef45
+CTERM	KERANDVTHNIT	#3cb44b
+CTERM	KERANGVTHNIT	#6b4519
+CTERM	RDRANDVTHNIT	#911eb4
+CTERM	RERANDVTHNIT	#4363d8
+CTERM	KERANEITHDLN	#000075
+CTERM	KERANDITHDIN	#f8a46a
+CTERM	KERANEITHDIN	#ffd8b1
+CTERM	KERANEVTHDIN	#469990
+CTERM	RERANEVTHDIT	#9A6324
+CTERM	many x	#6d6c6c
+CTERM	other	#a9a9a9
