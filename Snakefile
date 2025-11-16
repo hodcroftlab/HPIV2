@@ -355,9 +355,8 @@ rule refine:
             --date-inference {params.date_inference} \
             --clock-filter-iqd {params.clock_filter_iqd} \
             --stochastic-resolve
+            
         """
-#--clock-std-dev {params.clock_std_dev} \
-#--clock-rate {params.clock_rate}\
 
 # ##############################
 # # Ancestral sequences and amino acids

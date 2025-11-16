@@ -16,20 +16,21 @@ def parse_args():
 
 
 def merge_tsv(inputfile1, inputfile2, inputfile3, inputfile4,outputfile):
-    df1 = pd.read_csv(inputfile1, sep="\t")
-    df2 = pd.read_excel(inputfile2)
+    df1 = pd.read_csv(inputfile1, sep="\t",dtype=str)
+    df2 = pd.read_excel(inputfile2,dtype=str)
+    df2["date"] = pd.to_datetime(df2["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    
     df3 = pd.read_excel(inputfile3)
     df4 = pd.read_excel(inputfile4)
     
-    for df in [df1, df2, df3, df4]:
-        if "date" in df.columns:
-            df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d", errors="coerce")
-    
-    merged12 = pd.merge(df1, df2, on=["accession", "country", "date", "region"], how="outer")
+    merged12 = pd.merge(df1, df2, on=["accession", "country", "date", "region", "host"], how="outer")
     merged123 = pd.merge(merged12, df3, on=["accession"], how="outer")
     merged123.set_index('accession', inplace=True)
     df4.set_index('accession', inplace=True)
     merged123.update(df4)
+    # merged123["date"] = pd.to_datetime(merged123["date"], errors="coerce")
+
+    merged123["clade"] = merged123["clade"].astype(str)  
     
     merged123.to_csv(outputfile, sep="\t", index=True)
 
