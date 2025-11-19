@@ -11,7 +11,7 @@ segments = ["fusion", "hemagglutinin-neuraminidase", "v-protein", "p-protein", "
 # Expand augur JSON paths
 rule all:
     input:
-        augur_jsons = expand("auspice/HPIV2_{segs}-accession.json", segs=segments) ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
+        augur_jsons = expand("auspice/HPIV2_{segs}.json", segs=segments) ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
 
 ##############################
 # Rule to handle input and config files
@@ -26,7 +26,7 @@ rule files:
         auspice_config =    "config/auspice_config.json",
         colors =            "config/colors.tsv",
         clades =            "{seg}/config/clades_genome.tsv",
-        published_clades =  "config/published_clades.xlsx",
+        published_data =  "data/published_data.tsv",
         regions=            "config/geo_regions.tsv",
         metadata=           "data/metadata.tsv",
         extended_metadata=  "data/PF2_UoN_NL_metadata.xlsx", 
@@ -119,10 +119,10 @@ rule update_metadata:
     input: 
         public = files.metadata,
         unpublished = files.extended_metadata,
-        published_clades = files.published_clades,
+        published_clades = files.published_data,
         updated_dates = files.updated_dates
     output:
-        final_metadata = "{seg}/results/final_metadata.tsv"
+        final_metadata = "results/final_metadata.tsv"
     shell:
         """
        python scripts/merge_tsv.py \
@@ -464,7 +464,7 @@ rule export:
         strain_id_field= "accession"
 
     output:
-        auspice_json = "auspice/HPIV2_{seg}-accession.json"
+        auspice_json = "auspice/HPIV2_{seg}.json"
         
     shell:
         """

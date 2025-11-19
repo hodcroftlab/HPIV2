@@ -57,6 +57,16 @@
         "type": "categorical"
       },
       {
+        "key": "age",
+        "title": "Patient Age",
+        "type": "continuous"
+      },
+      {
+        "key": "age_category",
+        "title": "Patient Age Category",
+        "type": "categorical"
+      },
+      {
         "key": "length",
         "title": " Blast Sequence length",
         "type": "continuous"
@@ -79,6 +89,7 @@
       "HN_clades",
       "country",
       "region",
-      "author"
+      "author", 
+      "age_category"
     ]
   }
