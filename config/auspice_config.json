@@ -67,6 +67,11 @@
         "type": "categorical"
       },
       {
+        "key": "age_range",
+        "title": "Child,Adult,Senior",
+        "type": "categorical"
+      },
+      {
         "key": "length",
         "title": " Blast Sequence length",
         "type": "continuous"
@@ -79,7 +84,8 @@
     "panels": [
        "tree",
        "map",
-       "entropy"
+       "entropy",
+       "frequencies"
     ],
     "display_defaults": {
       "map_triplicate": true

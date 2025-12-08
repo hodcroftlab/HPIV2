@@ -11,7 +11,8 @@ segments = ["fusion", "hemagglutinin-neuraminidase", "v-protein", "p-protein", "
 # Expand augur JSON paths
 rule all:
     input:
-        augur_jsons = expand("auspice/HPIV2_{segs}.json", segs=segments) ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
+        augur_jsons = expand("auspice/HPIV2_{segs}.json", segs=segments), ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
+        tip_frequencies = expand("auspice/HPIV2_{seg}_tip-frequencies.json", seg=segments)
 
 ##############################
 # Rule to handle input and config files
@@ -444,6 +445,44 @@ rule clades:
             --output-node-data {output.clade_data}
         """
 
+
+rule tip_frequencies: 
+    message: "Calculating tip frequencies over time"
+    input:
+        tree = rules.refine.output.tree,
+        metadata = rules.filter.output.metadata
+    output:
+        node_data = "auspice/HPIV2_{seg}_tip-frequencies.json"
+        
+    params:
+        pivot_interval = 3,
+        pivot_interval_units = "months",
+        narrow_bandwidth = 0.16,
+        proportion_wide = 0,
+        strain_id_field= "accession",
+        min_date = "1980-01-01",
+        max_date = "2025-12-01"
+        
+    shell:
+        """
+        augur frequencies \
+            --method kde \
+            --tree {input.tree} \
+            --metadata {input.metadata} \
+            --metadata-id-columns {params.strain_id_field} \
+            --pivot-interval {params.pivot_interval} \
+            --pivot-interval-units {params.pivot_interval_units} \
+            --narrow-bandwidth {params.narrow_bandwidth} \
+            --proportion-wide {params.proportion_wide} \
+            --min-date {params.min_date} \
+            --max-date {params.max_date} \
+            --output {output.node_data} 
+        """
+
+
+
+
+
 # #########################
 # #  EXPORT
 # #########################
@@ -459,7 +498,9 @@ rule export:
         clades = rules.clades.output.clade_data,
         colors = files.colors,
         lat_longs = files.lat_longs,
-        auspice_config = files.auspice_config
+        auspice_config = files.auspice_config,
+        tip_frequencies = rules.tip_frequencies.output.node_data,
+
     params:
         strain_id_field= "accession"
 
@@ -473,7 +514,7 @@ rule export:
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
             --node-data {input.branch_lengths} {input.traits} {input.nt_muts} \
-                {input.aa_muts} {input.clades} \
+                {input.aa_muts} {input.clades} {input.tip_frequencies} \
             --colors {input.colors} \
             --lat-longs {input.lat_longs} \
             --auspice-config {input.auspice_config} \

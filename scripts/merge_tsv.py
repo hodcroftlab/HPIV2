@@ -43,7 +43,10 @@ def merge_tsv(inputfile1, inputfile2, inputfile3, inputfile4,outputfile):
         
     bins = [0, 1, 5, 10, 15, 25, 45, 66, np.inf] 
     labels = ["<1", "1-4", "5-9", "10-14", "15-24", "25-44", "45-65", ">65"]
+    big_bins = [0, 18, 64, np.inf]
+    big_labels = ["0-17:child", "18-60:adult", "64+:elderly"]
     merged["age_category"] = pd.cut(merged["age"], bins=bins, labels=labels, right=False)
+    merged["age_range"] = pd.cut(merged["age"], bins=big_bins, labels=big_labels, right=False)
     merged123 = merged
     merged123.set_index('accession', inplace=True)
     df4.set_index('accession', inplace=True)
