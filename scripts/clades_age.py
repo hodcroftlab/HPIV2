@@ -22,11 +22,14 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     age = "age_category"
     age_range = "age_range"
     
-    age_cat_order = ["<1", "1-4", "5-9", "10-14", "15-24", "25-44", "45-65", ">65"]
+    df[age] = df[age].fillna("Unknown")
+    df[age_range] = df[age_range].fillna("Unknown")
     
-    clade_order = ["1", "1-2", "1-3", "2", "2-2", "2-4", "2-5", "2-6"]
+    age_cat_order = ["Unknown","<1", "1-4", "5-9", "10-14", "15-24", "25-44", "45-65", ">65"]
     
-    age_range_order = ["0-17:child", "18-60:adult", "64+:elderly"]
+    clade_order = ["1", "1-2", "1-3", "2", "2-2", "2-3", "2-4", "2-5", "2-6"]
+    
+    age_range_order = ["Unknown","0-17:child", "18-60:adult", "64+:elderly"]
      
     # Convert dates → years
     df["year"] = df[date].astype(str).str.extract(r"(\d{4})").astype("Int64")  #only pulling out year as first 4 digits because some dates weird
@@ -42,8 +45,11 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     # # Changing to wide format to make stacking easier
     clade_counts = clade_counts.pivot(index="year", columns=clade, values="count").fillna(0).sort_index()
     
-    clade_counts = clade_counts[clade_order]
+    for c in clade_order:
+        if c not in clade_counts.columns:
+            clade_counts[c] = 0  # Add column with all zeros if missing
     
+    clade_counts = clade_counts[clade_order]
     #Clade distribution over time plot
     # plt.figure(figsize=(12, 6))
     # plt.stackplot(
@@ -62,7 +68,6 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     #Clade-time graph as a percentage
     
     clade_counts_pct = clade_counts.div(clade_counts.sum(axis=1), axis=0) * 100
-    
     fig, ax = plt.subplots(figsize=(12, 6))
 
     clade_counts_pct.plot(
@@ -97,16 +102,14 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
         .size()
         .reset_index(name="count")
     )
-   
+    
     age_year_counts = age_year_counts.pivot(index="year", columns=age, values="count").fillna(0).sort_index()
-   
     age_year_counts = age_year_counts[age_cat_order]
-   
+
     #Age distribution over time plot
     
     age_year_pct = age_year_counts.div(age_year_counts.sum(axis=1), axis=0) * 100
-    
-    
+
     fig, ax = plt.subplots(figsize=(12, 6))
 
     age_year_pct.plot(
@@ -140,13 +143,18 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
         .reset_index(name="count")
     )
     
-    age_clade_counts = age_clade_counts.pivot(index=clade, columns=age, values="count").fillna(0)    
+    age_clade_counts = age_clade_counts.pivot(index=clade, columns=age, values="count").fillna(0) 
+    
+    for a in age_cat_order:
+        if a not in age_clade_counts.columns:
+            ge_clade_counts[a] = 0
+    
+      
     age_clade_counts = age_clade_counts[age_cat_order]
     
     #Age vs Clade 
     
     age_clade_pct = age_clade_counts.div(age_clade_counts.sum(axis=1), axis=0) * 100
-    
     
     fig, ax = plt.subplots(figsize=(12, 6))
 
@@ -180,13 +188,21 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
         .size()
         .reset_index(name="count")
     )
+ 
     
-    age_range_clade_counts =  age_range_clade_counts.pivot(index=clade, columns=age_range, values="count").fillna(0)    
+    age_range_clade_counts =  age_range_clade_counts.pivot(index=clade, columns=age_range, values="count").fillna(0) 
+
+    
+    for ar in age_range_order:
+        if ar not in age_range_clade_counts.columns:
+            age_range_clade_counts[ar] = 0
+    
     age_range_clade_counts =  age_range_clade_counts[age_range_order]
-    
+  
     #Age vs Clade 
     
     age_range_clade_pct =  age_range_clade_counts.div(age_range_clade_counts.sum(axis=1), axis=0) * 100
+
     
     fig, ax = plt.subplots(figsize=(12, 6))
 
@@ -201,9 +217,9 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     ax.set_title("Distribution of Age Groups per Clade")
     ax.legend(title="Age Category", bbox_to_anchor=(1.05, 1), loc='upper left')
     
-    for idx, total in age_range_clade_pct.sum(axis=1).items():
+    for idx, total in age_range_clade_counts.sum(axis=1).items():
         ax.text(
-            x=list(age_range_clade_pct.index).index(idx),
+            x=list(age_range_clade_counts.index).index(idx),
             y=100,
             s=f"n={int(total)}",
             ha='center',
