@@ -9,7 +9,7 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--inputfile1', required=True, help='First TSV input file')
     parser.add_argument('--inputfile2', required=True, help='Excel with unpublished sample metadata')
-    parser.add_argument('--inputfile3', required=True, help='TSV with published clades,sex, age')
+    parser.add_argument('--inputfile3', required=True, help='Excel with published clades,sex, age')
     parser.add_argument('--inputfile4', required=True, help='Excel with updated dates')
     parser.add_argument('--outputfile',  required=True, help='Merged output file')
     
@@ -21,7 +21,7 @@ def merge_tsv(inputfile1, inputfile2, inputfile3, inputfile4,outputfile):
     df2 = pd.read_excel(inputfile2,dtype=str)
     df2["date"] = pd.to_datetime(df2["date"], errors="coerce").dt.strftime("%Y-%m-%d")
     
-    df3 = pd.read_csv(inputfile3, sep="\t",dtype=str)
+    df3 = pd.read_excel(inputfile3, dtype=str)
     df4 = pd.read_excel(inputfile4)
     
     merged12 = pd.merge(df1, df2, on=["accession", "country", "date", "region", "host"], how="outer")

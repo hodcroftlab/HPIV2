@@ -57,6 +57,11 @@
         "type": "categorical"
       },
       {
+        "key": "is_goya",
+        "title": "Goya Samples",
+        "type": "categorical"
+      },
+      {
         "key": "age",
         "title": "Patient Age",
         "type": "continuous"
@@ -96,6 +101,8 @@
       "country",
       "region",
       "author", 
-      "age_category"
+      "age_category",
+      "is_goya",
+      "study_samples"
     ]
   }

@@ -121,9 +121,9 @@ FEATURES             Location/Qualifiers
                      neID:935189"
                      /Name="large-protein"
                      /gbkey="CDS"
-                     /gene="L"
+                     /gene="large-protein"
                      /locus_tag="large-protein"
-                     /product="Large protein"
+                     /product="large-protein"
                      /protein_id="NP_598406.1"
 ORIGIN
         1 accaagggga gaatcagatg gcatcgttat atgacgaatt gcaaaaagat tacgtaggtc

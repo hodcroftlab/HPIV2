@@ -3,10 +3,10 @@
 #         augur_jsons = "auspice/HPIV2.json"
 
 wildcard_constraints:
-    seg="fusion|hemagglutinin-neuraminidase|v-protein|p-protein|whole-genome"  
+    seg="fusion|hemagglutinin-neuraminidase|nucleocapsid|large-protein|v-protein|p-protein|whole-genome"  
 
 # Define segments to analyze
-segments = ["fusion", "hemagglutinin-neuraminidase", "v-protein", "p-protein", "whole-genome"] # This is only for the expand in rule all
+segments = ["fusion", "hemagglutinin-neuraminidase", "nucleocapsid","large-protein", "v-protein", "p-protein", "whole-genome"] # This is only for the expand in rule all
 
 # Expand augur JSON paths
 rule all:
@@ -27,7 +27,7 @@ rule files:
         auspice_config =    "config/auspice_config.json",
         colors =            "config/colors.tsv",
         clades =            "{seg}/config/clades_genome.tsv",
-        published_data =  "data/published_data.tsv",
+        published_data =  "data/published_data.xlsx",
         regions=            "config/geo_regions.tsv",
         metadata=           "data/metadata.tsv",
         extended_metadata=  "data/PF2_UoN_NL_metadata.xlsx", 
@@ -190,8 +190,8 @@ rule blast_sort:
         blast_length= "{seg}/results/blast_{seg}_length.tsv"
     params:
         range = "{seg}",  # Determines which protein (or whole genome) is processed
-        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "v-protein" : 406, "p-protein": 700,  "whole-genome": 9000}[wildcards.seg],  # Min length 
-        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725, "v-protein" : 680, "p-protein": 1200, "whole-genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
+        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "nucleocapsid" : 970,"large-protein" : 4000, "v-protein" : 406, "p-protein": 700,  "whole-genome": 9000}[wildcards.seg],  # Min length 
+        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725,  "nucleocapsid" : 1650,"large-protein" : 6800, "v-protein" : 680, "p-protein": 1200, "whole-genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
     shell:
         """
         python scripts/blast_sort.py --blast {input.blast_result} \
