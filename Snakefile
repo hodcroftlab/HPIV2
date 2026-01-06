@@ -325,6 +325,7 @@ rule refine:
           - use {params.coalescent} coalescent timescale
           - estimate {params.date_inference} node dates
           - filter tips more than {params.clock_filter_iqd} IQDs from clock expectation
+          
         """
     input:
         tree = rules.tree.output.tree,
@@ -336,7 +337,7 @@ rule refine:
     params:
         coalescent = "opt",
         date_inference = "marginal",
-        clock_filter_iqd = 3, # set to 6 if you want more control over outliers
+        clock_filter_iqd = 4, # set to 6 if you want more control over outliers
         strain_id_field ="accession",
         #clock_rate = 0.004, # remove for estimation by augur; check literature
         #clock_std_dev = 0.0015

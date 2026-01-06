@@ -4,4 +4,13 @@
 AB176531 #Toshiba strain clone with mutations in V gene introduced by PCR 
 P886717
 
-#X57559
+#unclear divergence
+X57559
+JF912196
+PV763284
+PX378079 
+PP886717
+
+#MG836419
+PV642239
+#pyMG836418
