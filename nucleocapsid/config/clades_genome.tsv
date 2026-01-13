@@ -12,11 +12,10 @@ clade	gene	site	alt
 1	nuc	1271	T
 1	nuc	1383	A
 1	nuc	1407	G
-2-2	nuc	108	C
-2-2	nuc	576	C
-2-2	nuc	741	G
-2-2	nuc	954	C
-2-2	nuc	1080	T
+2-2	nuc	783	G
+2-2	nuc	1322	C
+2-2	nuc	1329	A
+2-2	nuc	1410	C
 2-3	nuc	150	G
 2-3	nuc	1476	T
 2	nuc	66	A

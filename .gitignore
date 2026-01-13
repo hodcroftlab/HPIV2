@@ -34,5 +34,7 @@ results/aligned-delim.fasta.log
 */results/
 config/clades_genome.tsv
 config/published_clades.xlsx
-*.xlsx
+*.xlsxhy
 /results
+hyphy_results/
+

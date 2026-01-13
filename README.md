@@ -1,7 +1,7 @@
 # HPIV2 Nextstrain Analysis
 This repository provides a comprehensive Nextstrain analysis of Human Parainfluenza Virus 2 (HPIV2). The build includes curated sequences, metadata, and a full phylogenetic workflow powered by Snakemake.
 
-You can run the build on full genome, hemagglutinin-neuraminidase or fusion sequences (typically ≥15000,  ≥1700  or ≥1600 bp, respectively) and visualize phylogenies using Auspice.
+You can run the build on full genome, hemagglutinin-neuraminidase, fusion, nucleopore, large protein, V or P protein sequences (typically ≥15000, ≥1700, ≥1600, ≥1500, ≥6700, ≥500, and ≥1100 bp, respectively) and visualize phylogenies using Auspice.
 
 ## Overview
 This analysis includes:

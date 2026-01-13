@@ -1,6 +1,3 @@
-# rule all:
-#     input:
-#         augur_jsons = "auspice/HPIV2.json"
 
 wildcard_constraints:
     seg="fusion|hemagglutinin-neuraminidase|nucleocapsid|large-protein|v-protein|p-protein|whole-genome"  
@@ -11,7 +8,7 @@ segments = ["fusion", "hemagglutinin-neuraminidase", "nucleocapsid","large-prote
 # Expand augur JSON paths
 rule all:
     input:
-        augur_jsons = expand("auspice/HPIV2_{segs}.json", segs=segments), ## TODO: replace <your_virus> with actual virus name (Ctrl+H)
+        augur_jsons = expand("auspice/HPIV2_{segs}.json", segs=segments),
         tip_frequencies = expand("auspice/HPIV2_{seg}_tip-frequencies.json", seg=segments)
 
 ##############################
@@ -40,11 +37,6 @@ FETCH_SEQUENCES = True
 ##############################
 # Download from NBCI Virus with ingest snakefile
 ###############################
-
-# workdir: "ingest"
-# include: "ingest/Snakefile"
-# workdir: ".."
-
 
 if FETCH_SEQUENCES == True:
     rule fetch:
@@ -164,7 +156,7 @@ rule extract:
 
 rule blast:
     input: 
-        blast_db_file = rules.extract.output.extracted_fasta,  # Provide a BLAST reference
+        blast_db_file = rules.extract.output.extracted_fasta,  
         seqs_to_blast = rules.merge_sequence_files.output.sequences
     output:
         blast_out = "{seg}/results/blast_out.csv"
@@ -183,7 +175,7 @@ rule blast:
 
 rule blast_sort:
     input:
-        blast_result = rules.blast.output.blast_out,  # BLAST output for specific proteins
+        blast_result = rules.blast.output.blast_out,  
         input_seqs = rules.merge_sequence_files.output.sequences
     output:
         sequences = "{seg}/results/sequences.fasta",
@@ -339,9 +331,7 @@ rule refine:
         date_inference = "marginal",
         clock_filter_iqd = 4, # set to 6 if you want more control over outliers
         strain_id_field ="accession",
-        #clock_rate = 0.004, # remove for estimation by augur; check literature
-        #clock_std_dev = 0.0015
-
+        
     shell:
         """
         augur refine \
@@ -434,7 +424,7 @@ rule clades:
         tree=rules.refine.output.tree,
         aa_muts = rules.translate.output.node_data,
         nuc_muts = rules.ancestral.output.node_data,
-        clades = files.clades # TODO: assign mutations to specific clades
+        clades = files.clades 
     output:
         clade_data = "{seg}/results/clades.json"
 
@@ -480,10 +470,6 @@ rule tip_frequencies:
             --output {output.node_data} 
         """
 
-
-
-
-
 # #########################
 # #  EXPORT
 # #########################
@@ -522,29 +508,6 @@ rule export:
             --output {output.auspice_json}
         """
         
-# ###############################
-# # Change from accession to strain name view in tree
-# ################################
-
-# rule rename_json:
-#     input:
-#         auspice_json= rules.export.output.auspice_json,
-#         metadata =files.metadata,
-#     output:
-#         auspice_json="auspice/HCoV_HPIV2_.json"
-#     params:
-#         strain_id_field="accession",
-#         display_strain_field= "strain"
-#     shell:
-#         """
-#         python3 scripts/set_final_strain_name.py --metadata {input.metadata} \
-#                 --metadata-id-columns {params.strain_id_field} \
-#                 --input-auspice-json {input.auspice_json} \
-#                 --display-strain-name {params.display_strain_field} \
-#                 --output {output.auspice_json}
-
-#         mkdir -p auspice/accession/ && mv {input.auspice_json} auspice/accession/
-#         """
 
 rule clean:
     message: "Removing directories: {params}"
