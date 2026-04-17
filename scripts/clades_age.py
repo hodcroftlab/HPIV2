@@ -147,7 +147,7 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     
     for a in age_cat_order:
         if a not in age_clade_counts.columns:
-            ge_clade_counts[a] = 0
+            age_clade_counts[a] = 0
     
       
     age_clade_counts = age_clade_counts[age_cat_order]

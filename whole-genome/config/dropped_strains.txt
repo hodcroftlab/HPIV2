@@ -1,0 +1,16 @@
+#Listed in this file are sequences which have been excluded from the analysis due to reasons listed below
+
+
+AB176531 #Toshiba strain clone with mutations in V gene introduced by PCR 
+P886717
+
+#unclear divergence
+X57559
+JF912196
+PV763284
+PX378079 
+PP886717
+
+#MG836419
+PV642239
+#pyMG836418

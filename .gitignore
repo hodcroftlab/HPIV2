@@ -37,4 +37,5 @@ config/published_clades.xlsx
 *.xlsxhy
 /results
 hyphy_results/
+errors.log
 

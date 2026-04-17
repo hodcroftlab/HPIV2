@@ -242,6 +242,7 @@ rule filter:
             --sequence-index {input.sequence_index} \
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
+            --metadata-delimiters "\t" \
             --exclude {input.exclude} \
             --exclude-ambiguous-dates-by year \
             --output-sequences {output.sequences} \
@@ -339,6 +340,7 @@ rule refine:
             --alignment {input.alignment} \
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
+            --metadata-delimiters "\t" \
             --output-tree {output.tree} \
             --output-node-data {output.node_data} \
             --timetree \
@@ -410,6 +412,7 @@ rule traits:
             --tree {input.tree} \
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
+            --metadata-delimiters "\t" \
             --output-node-data {output.node_data} \
             --columns {params.traits} \
             --confidence
@@ -461,6 +464,7 @@ rule tip_frequencies:
             --tree {input.tree} \
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
+            --metadata-delimiters "\t" \
             --pivot-interval {params.pivot_interval} \
             --pivot-interval-units {params.pivot_interval_units} \
             --narrow-bandwidth {params.narrow_bandwidth} \
@@ -500,6 +504,7 @@ rule export:
             --tree {input.tree} \
             --metadata {input.metadata} \
             --metadata-id-columns {params.strain_id_field} \
+            --metadata-delimiters "\t" \
             --node-data {input.branch_lengths} {input.traits} {input.nt_muts} \
                 {input.aa_muts} {input.clades} {input.tip_frequencies} \
             --colors {input.colors} \
@@ -522,4 +527,4 @@ rule clean:
         "ingest/sequences.fasta"
 
     shell:
-        "rm -rfv {params}"
+        "rm {params}"
