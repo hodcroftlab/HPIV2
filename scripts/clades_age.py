@@ -29,6 +29,18 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     
     clade_order = ["1", "1-2", "1-3", "2", "2-2", "2-3", "2-4", "2-5", "2-6"]
     
+    clade_colors = {
+    "1": "#2150BC",
+    "1-2": "#4fa3d1",
+    "1-3": "#478F4B",
+    "2": "#d62728",
+    "2-2": "#ff7f0e",
+    "2-3": "#f4a261",
+    "2-4": "#e76f51",
+    "2-5": "#9467bd",
+    "2-6": "#FF007F"
+}
+    
     age_range_order = ["Unknown","0-17:child", "18-60:adult", "64+:elderly"]
      
     # Convert dates → years
@@ -73,7 +85,8 @@ def clades_over_time(inputfile1, outputfile1, outputfile2, outputfile3, outputfi
     clade_counts_pct.plot(
         kind='bar',
         stacked=True,
-        ax=ax
+        ax=ax,
+        color=[clade_colors[c] for c in clade_counts_pct.columns]
     )
 
     ax.set_ylabel("Percentage (%)")
