@@ -85,6 +85,11 @@
         "key": "length",
         "title": " Blast Sequence length",
         "type": "continuous"
+      },
+      {
+        "key": "HN",
+        "title": "HN Epitope",
+        "type": "categorical"
       }
     ],
     "geo_resolutions": [

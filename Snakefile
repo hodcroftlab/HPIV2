@@ -182,7 +182,7 @@ rule blast_sort:
         blast_length= "{seg}/results/blast_{seg}_length.tsv"
     params:
         range = "{seg}",  # Determines which protein (or whole genome) is processed
-        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1000, "nucleocapsid" : 970,"large-protein" : 4000, "v-protein" : 406, "p-protein": 700,  "whole-genome": 9000}[wildcards.seg],  # Min length 
+        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1543, "nucleocapsid" : 970,"large-protein" : 4000, "v-protein" : 406, "p-protein": 700,  "whole-genome": 9388}[wildcards.seg],  # Min length 
         max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725,  "nucleocapsid" : 1650,"large-protein" : 6800, "v-protein" : 680, "p-protein": 1200, "whole-genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
     shell:
         """
@@ -235,6 +235,9 @@ rule filter:
     params:
         min_date = 1940,
         strain_id_field= "accession",
+        min_length = lambda wildcards: {"fusion": 990, "hemagglutinin-neuraminidase": 1543, "nucleocapsid" : 970,"large-protein" : 4000, "v-protein" : 406, "p-protein": 700,  "whole-genome": 9388}[wildcards.seg],  # Min length 
+        max_length = lambda wildcards: {"fusion": 1670, "hemagglutinin-neuraminidase": 1725,  "nucleocapsid" : 1650,"large-protein" : 6800, "v-protein" : 680, "p-protein": 1200, "whole-genome": 15700}[wildcards.seg]  # Max length added 100 to actual length
+
     shell:
         """
         augur filter \
@@ -249,9 +252,9 @@ rule filter:
             --output-metadata {output.metadata} \
             --output-log {output.log} \
             --min-date {params.min_date} \
-        
+            --min-length {params.min_length} \
+            --max-length {params.max_length}
         """
-#      --min-length {params.min_length}
 
 
 rule align:
@@ -261,7 +264,7 @@ rule align:
             """
     input:
         sequences = rules.filter.output.sequences,
-        reference = rules.extract.output.extracted_fasta
+        reference = rules.extract.output.extracted_fasta,
     output:
         alignment = "{seg}/results/aligned.fasta",
         tsv = "{seg}/results/aligned.tsv"
@@ -276,11 +279,11 @@ rule align:
         --input-ref {input.reference}\
         --allowed-mismatches {params.nuc_mismatch_all} \
         --min-length {params.nuc_seed_length} \
-        --include-reference false \
         --retry-reverse-complement true \
         --output-fasta {output.alignment} \
         --output-tsv {output.tsv}
         """
+
 
 ##############################
 # Building a tree
@@ -330,7 +333,7 @@ rule refine:
     params:
         coalescent = "opt",
         date_inference = "marginal",
-        clock_filter_iqd = 4, # set to 6 if you want more control over outliers
+        clock_filter_iqd = 4, 
         strain_id_field ="accession",
         
     shell:
@@ -348,8 +351,8 @@ rule refine:
             --date-confidence \
             --date-inference {params.date_inference} \
             --clock-filter-iqd {params.clock_filter_iqd} \
-            --stochastic-resolve
-            
+            --stochastic-resolve \
+            --divergence-units mutations
         """
 
 # ##############################
@@ -455,7 +458,6 @@ rule tip_frequencies:
         proportion_wide = 0,
         strain_id_field= "accession",
         min_date = "1980-01-01",
-        max_date = "2025-12-01"
         
     shell:
         """
@@ -470,13 +472,89 @@ rule tip_frequencies:
             --narrow-bandwidth {params.narrow_bandwidth} \
             --proportion-wide {params.proportion_wide} \
             --min-date {params.min_date} \
-            --max-date {params.max_date} \
             --output {output.node_data} 
         """
+
+
+# Runs for both the whole-genome and HN-only builds
+rule epitopes:
+    wildcard_constraints:
+        seg = "hemagglutinin-neuraminidase|whole-genome"
+    input:
+        anc_seqs = rules.ancestral.output.node_data,
+        tree = rules.refine.output.tree,
+        reference = rules.extract.output.extracted_genbank
+    output:
+        node_data = "{seg}/results/epitopes.json"
+    params:
+        epitopes = {'HN':[110,344,479]},
+        min_count = 1
+    run:
+        import json
+        from collections import defaultdict
+        from augur.translate import safe_translate
+        from Bio import Phylo, SeqIO
+
+        # The HN CDS sits at the start of the alignment for the HN-only
+        # build, but partway through it for the whole-genome build - read
+        # its location from the reference genbank so both are handled the
+        # same way.
+        genome_record = next(SeqIO.parse(input.reference, "genbank"))
+        hn_location = next(
+            f.location for f in genome_record.features
+            if f.type == "CDS" and f.qualifiers.get("gene", [None])[0] == "HN"
+        )
+        hn_start, hn_end = int(hn_location.start), int(hn_location.end)
+
+        manyXList = ["XXX", "SXX", "XXL", "XXI", "XXN", "IXX", "XXD"]
+        with open(input.anc_seqs) as fh:
+            anc = json.load(fh)["nodes"]
+
+        T = Phylo.read(input.tree, 'newick')
+        for node in T.find_clades(order='preorder'):
+            for child in node:
+                child.parent = node
+
+        nodes = {}
+        epitope_counts = {epi: defaultdict(int) for epi in params.epitopes}
+
+        for node in T.find_clades(order='preorder'):
+            n = node.name
+            aa = safe_translate(anc[n]["sequence"][hn_start:hn_end])
+            nodes[n] = {}
+            for epi,pos in params.epitopes.items():
+                # params.epitopes positions are 1-based (matching Auspice's
+                # Genotype color-by numbering), aa is 0-based.
+                nodes[n][epi] = "".join([aa[p-1] for p in pos])
+                if epi == 'HN':
+                    if nodes[n]['HN'] in manyXList:
+                        nodes[n]['HN'] = "Poor coverage"
+                    elif 'X' in nodes[n]['HN']:
+                        nodes[n]['HN'] = nodes[node.parent.name]['HN']
+                if not n.startswith('NODE_'):
+                    epitope_counts[epi][nodes[n][epi]] += 1
+
+        for node in nodes:
+            for epi,seq in nodes[node].items():
+                if seq == "Poor coverage":
+                    continue
+                min_count2 = params.min_count if epi != "HN" else 4
+                if epitope_counts[epi][seq]<min_count2:
+                    nodes[node][epi]='other'
+
+        with open(output.node_data, 'w') as fh:
+            json.dump({"epitopes": params.epitopes, "nodes":nodes}, fh)
+
 
 # #########################
 # #  EXPORT
 # #########################
+
+def get_epitope_node_data(wildcards):
+    if wildcards.seg in ("hemagglutinin-neuraminidase", "whole-genome"):
+        return f"{wildcards.seg}/results/epitopes.json"
+    return []
+
 rule export:
     message: "Creating auspice JSONs"
     input:
@@ -491,13 +569,14 @@ rule export:
         lat_longs = files.lat_longs,
         auspice_config = files.auspice_config,
         tip_frequencies = rules.tip_frequencies.output.node_data,
+        epitopes = get_epitope_node_data,
 
     params:
         strain_id_field= "accession"
 
     output:
         auspice_json = "auspice/HPIV2_{seg}.json"
-        
+
     shell:
         """
         augur export v2 \
@@ -506,13 +585,14 @@ rule export:
             --metadata-id-columns {params.strain_id_field} \
             --metadata-delimiters "\t" \
             --node-data {input.branch_lengths} {input.traits} {input.nt_muts} \
-                {input.aa_muts} {input.clades} {input.tip_frequencies} \
+                {input.aa_muts} {input.clades} {input.tip_frequencies} {input.epitopes} \
             --colors {input.colors} \
             --lat-longs {input.lat_longs} \
             --auspice-config {input.auspice_config} \
             --output {output.auspice_json}
         """
-        
+
+
 
 rule clean:
     message: "Removing directories: {params}"
